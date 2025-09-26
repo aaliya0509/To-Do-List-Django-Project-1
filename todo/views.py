@@ -1,0 +1,24 @@
+from django.shortcuts import render, redirect
+from .models import ToDo
+
+def todo_list(request):
+    todos = ToDo.objects.order_by('-id')
+    return render(request, 'index.html', {'todos': todos})
+
+def create_todo(request):
+    if request.method == 'POST':
+        title = request.POST.get('title')
+        description = request.POST.get('description')
+        ToDo.objects.create(title=title, description=description)
+    return redirect('todo_list')
+
+def complete_todo(request, todo_id):
+    todo = ToDo.objects.get(id=todo_id)
+    todo.completed = True
+    todo.save()
+    return redirect('todo_list')
+
+def delete_todo(request, todo_id):
+    todo = ToDo.objects.get(id=todo_id)
+    todo.delete()
+    return redirect('todo_list')
